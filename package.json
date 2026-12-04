@@ -1,0 +1,16 @@
+{
+  "name": "maak-portfolio",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bundle": "esbuild src/scene.js --bundle --format=esm --minify --target=es2020 --legal-comments=linked --outfile=dist/assets/js/scene.js && esbuild src/app.js --bundle --format=esm --minify --target=es2020 --external:./scene.js --outfile=dist/assets/js/app.js",
+    "build": "python3 scripts/build.py && npm run bundle",
+    "serve": "python3 -m http.server 8200 --bind 127.0.0.1 --directory dist"
+  },
+  "devDependencies": {
+    "@fontsource-variable/instrument-sans": "5.3.0",
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}

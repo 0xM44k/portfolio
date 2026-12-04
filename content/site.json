@@ -1,0 +1,375 @@
+{
+  "name": "Maak",
+  "full_name": "Mohammed Aiman Ahmed Khan",
+  "github": "0xM44k",
+  "email": "m11k.08k3@gmail.com",
+  "location": "India",
+  "title": "Maak: security tools, opened up",
+  "description": "Mohammed Aiman Ahmed Khan (Maak) builds security tools, web and mobile apps and MCP research projects. Eight public tools, each with real output and a plain list of limits.",
+  "hero": {
+    "kicker": "Mohammed Aiman Ahmed Khan",
+    "heading": "Security tools, opened up.",
+    "lede": "I'm Maak. I build security tools, web and mobile applications, and research projects around the Model Context Protocol. Eight of the tools are public, and each has its own page with output from a real run and a plain list of what it cannot tell you.",
+    "primary": "All tools",
+    "secondary": "About me",
+    "hint": "Each compartment in the block opens its tool."
+  },
+  "groups": [
+    {
+      "name": "AI agents",
+      "tools": [
+        "mcp-lantern",
+        "ramnesia"
+      ]
+    },
+    {
+      "name": "Network and scope",
+      "tools": [
+        "ruleglass",
+        "scopekeeper"
+      ]
+    },
+    {
+      "name": "Code and supply chain",
+      "tools": [
+        "cryptoscan",
+        "lockdiff"
+      ]
+    },
+    {
+      "name": "Defence",
+      "tools": [
+        "tabletop",
+        "tracecheck"
+      ]
+    }
+  ],
+  "tools": {
+    "mcp-lantern": {
+      "area": "MCP / LLM security",
+      "question": "Can your MCP servers, together, leak data?",
+      "does": "Reads MCP client config files, in JSON or Codex TOML, without starting anything. It flags when untrusted input, private data and a way out are all within reach, names the smallest change that clears it, and reports servers whose tools can run without a confirmation prompt. An optional live mode asks a server you name for its tool list.",
+      "limit": "Capabilities are judged from a catalog, your annotations and, in live mode, what a server says about itself. Unknown does not mean safe.",
+      "view": "Six servers wired to what they can reach. Take files and github away and the triangle breaks.",
+      "built": [
+        "Python",
+        "SARIF",
+        "HTML report"
+      ],
+      "why": "A server that reads text other people write, one that reads your private data and one that can send data out may each look reasonable. Configured side by side, injected text has a route from the first to the last.",
+      "limits": [
+        "A token's real reach does not show in a config file.",
+        "A flagged flow is a possibility, not an observed attack.",
+        "Live mode has been tested against stand-in servers only, not yet against published MCP servers.",
+        "A secret it has no clue about is shown as written, so check a report before sharing it."
+      ],
+      "needs": "Needs Python 3.9 or newer and Git.",
+      "run": [
+        "pip install git+https://github.com/0xM44k/mcp-lantern",
+        "mcp-lantern path/to/mcp.json"
+      ]
+    },
+    "ramnesia": {
+      "area": "Memory forensics",
+      "question": "What was an AI agent holding in memory?",
+      "does": "Carves prompts, tool calls, secrets and model names out of a memory dump or a live Linux process, and rebuilds a sequence of turns. Recognised secrets are masked. On memory images of whole test virtual machines it reported every planted credential.",
+      "limit": "Turns are ordered by position in memory, which only approximates time. Secrets in unrecognised formats appear in clear text, so treat all output as sensitive.",
+      "view": "The dump as a grid of cells. The lit cells sit at the real offsets. The nine turns lift out in order, each tied to the cell it came from.",
+      "built": [
+        "Python",
+        "Volatility 3",
+        "GGUF"
+      ],
+      "why": "An agent keeps prompts, tool calls and keys in memory while it works. A memory capture can show what it was told, what it called and which credentials it held, as far as those bytes are still there.",
+      "limits": [
+        "Only plain single-byte text is matched, so UTF-16 strings, common on Windows, are missed.",
+        "The Volatility 3 plugin has not yet been run against a real memory image.",
+        "Prompts and replies are printed in full, because they are the evidence."
+      ],
+      "needs": "Needs Python 3.10 or newer and Git.",
+      "run": [
+        "pip install git+https://github.com/0xM44k/ramnesia",
+        "ramnesia scan memory.raw"
+      ],
+      "run_note": "Only examine memory you own or are permitted to examine."
+    },
+    "ruleglass": {
+      "area": "Networking",
+      "question": "Would this packet get through?",
+      "does": "Reads iptables or nftables rulesets offline and traces a packet rule by rule, or follows a whole connection through the NAT, mangle and raw tables. It answers UNCERTAIN when a match cannot be evaluated, finds shadowed or risky rules, and reports open ports.",
+      "limit": "Routing is not computed. In comparisons with the Linux kernel using real IPv4 packets, 125,170 definite verdicts had no disagreement; that covers the rules tried, not yours. Do not rely on a trace alone before changing a production firewall.",
+      "view": "A packet falls through the INPUT rules and splits at line 14, where a rate limit cannot be evaluated.",
+      "built": [
+        "Python",
+        "iptables",
+        "nftables",
+        "netns"
+      ],
+      "why": "A long firewall ruleset is slow to read by eye and easy to get wrong. This follows one packet through it and answers UNCERTAIN instead of guessing.",
+      "limits": [
+        "IPv6 rules are read, but no IPv6 packet has been sent in testing.",
+        "RELATED connections and helpers such as FTP are not modelled.",
+        "After address translation you name the outgoing interface yourself."
+      ],
+      "needs": "Needs Python 3.9 or newer and Git.",
+      "run": [
+        "pip install git+https://github.com/0xM44k/ruleglass",
+        "ruleglass analyze rules.v4"
+      ]
+    },
+    "scopekeeper": {
+      "area": "Authorised testing",
+      "question": "Is this target in scope, and was the log changed?",
+      "does": "Checks the targets it recognises in a command against the written scope and time window, refuses those outside, and records what ran in a hash-chained log whose entries can be signed with an SSH key.",
+      "limit": "A guard rail, not a sandbox. Cutting entries off the end of the log goes unnoticed unless you saved the head hash elsewhere.",
+      "view": "Allowed targets sit inside the boundary and refused ones outside. Editing one log entry breaks the chain at that link.",
+      "built": [
+        "Python",
+        "SHA-256 chain"
+      ],
+      "why": "After a security test two questions come up: was that target allowed, and what exactly was run?",
+      "limits": [
+        "Targets that come from a tool's default settings, environment variables or a script are not seen.",
+        "The log keeps each command as typed, including any password on the command line.",
+        "Comparisons with the real programs were run on Linux only."
+      ],
+      "needs": "Needs Python 3.9 or newer and Git.",
+      "run": [
+        "pip install git+https://github.com/0xM44k/scopekeeper",
+        "scopekeeper init engagement.json"
+      ],
+      "run_note": "Edit the new file to match your written authorisation before using it."
+    },
+    "cryptoscan": {
+      "area": "Cryptography",
+      "question": "What cryptography is in this code, and what moves first?",
+      "does": "Inventories cryptography in source code, ranks it against how long your data must stay secret, and exports a CycloneDX bill of materials and SARIF.",
+      "limit": "Matches text line by line with no data flow. Expect false positives and misses.",
+      "view": "One column per algorithm found, coloured by status. A ring marks those a large quantum computer would break.",
+      "built": [
+        "Python",
+        "CBOM",
+        "SARIF"
+      ],
+      "why": "Moving away from cryptography that a large quantum computer would break starts with knowing where it is. What moves first depends on how long your data has to stay secret.",
+      "limits": [
+        "An algorithm chosen through configuration is missed. Renamed imports are followed in Python only.",
+        "Telling declarations from use covers Python, Java, JavaScript, TypeScript and Go.",
+        "Large projects produce many hits. Start from the grouped summary."
+      ],
+      "needs": "Needs Python 3.9 or newer and Git.",
+      "run": [
+        "pip install git+https://github.com/0xM44k/cryptoscan",
+        "cryptoscan path/to/repo"
+      ]
+    },
+    "lockdiff": {
+      "area": "Supply chain",
+      "question": "Did this lockfile change in a way it should not?",
+      "does": "Compares two npm, Yarn or pnpm lockfiles: a hash that changed under the same version, a moved download host, a tarball that names another version, changed pnpm overrides and patches, and new install scripts where the format records them. It works offline unless you ask for registry checks.",
+      "limit": "Advisory and release-age checks run only with --online and cover what the change introduces. A flagged change asks for a human decision; it does not prove tampering.",
+      "view": "Old packages on the left, new on the right. Same version, different hash, pulls out of line.",
+      "built": [
+        "Python",
+        "git",
+        "SARIF"
+      ],
+      "why": "A lockfile change is long, dull to review and easy to wave through. This looks for the changes that deserve a second look.",
+      "limits": [
+        "Yarn and pnpm 9 lockfiles do not record install scripts, so new ones cannot be seen there.",
+        "A registry changed in .npmrc or .yarnrc.yml does not show in the lockfile.",
+        "pnpm patches are compared by fingerprint; the patch file itself is not read."
+      ],
+      "needs": "Needs Python 3.9 or newer and Git.",
+      "run": [
+        "pip install git+https://github.com/0xM44k/lockdiff",
+        "lockdiff old-lock.json new-lock.json"
+      ]
+    },
+    "tabletop": {
+      "area": "Blue team",
+      "question": "How would your team handle this incident?",
+      "does": "Turns a short description of your systems into a facilitator pack with objectives, roles and timed injects, across seven scenario families, with optional MITRE ATT&CK labels and a record of who spoke.",
+      "limit": "Scenario text is generic and has not been reviewed by an incident-response professional.",
+      "view": "Five roles around a table. The five injects arrive on the timeline at their real minute marks.",
+      "built": [
+        "Python",
+        "HTML",
+        "Markdown"
+      ],
+      "why": "An exercise lands better when the surprises name your own systems. This writes one from a short description of them.",
+      "limits": [
+        "The ATT&CK labels are my own mapping.",
+        "No tool simulation, and it does not work out attack paths.",
+        "It has not yet been used in a real exercise."
+      ],
+      "needs": "Needs Python 3.9 or newer and Git.",
+      "run": [
+        "pip install git+https://github.com/0xM44k/tabletop",
+        "tabletop generate model.json --scenario ransomware -o exercise.html"
+      ],
+      "run_note": "model.json is your own system description; the repository has an example to copy."
+    },
+    "tracecheck": {
+      "area": "Detection testing",
+      "question": "Does this host log what you think it logs?",
+      "does": "Runs harmless versions of attacker techniques on Linux or Windows, checks whether the host's own logs recorded them and, if you point it at one, a forwarded copy. It can read a Sysmon configuration and watch decoy credential files.",
+      "limit": "A small, fixed set of techniques. A fully covered result does not mean attacks will be detected.",
+      "view": "Each technique rises toward the log. The red ones are expected to pass through unrecorded; any other is expected to be caught.",
+      "built": [
+        "Go",
+        "auditd",
+        "Windows event logs"
+      ],
+      "why": "An audit rule or a policy setting says what should be logged. This checks what actually was.",
+      "limits": [
+        "No macOS support.",
+        "A forwarded copy shows a record arrived in that file, not that anything parses or alerts on it.",
+        "The Sysmon answers have not been compared with a running Sysmon.",
+        "On Windows the decoy watcher polls the event log, so containment lags by the poll interval."
+      ],
+      "needs": "Needs Go 1.22 or newer.",
+      "run": [
+        "go install github.com/0xM44k/tracecheck/cmd/tracecheck@latest",
+        "sudo \"$(go env GOPATH)/bin/tracecheck\" inspect"
+      ],
+      "run_note": "inspect only reads the host's configuration. Run it on machines you own or may test."
+    }
+  },
+  "index": {
+    "heading": "All tools",
+    "text": "Grouped by the question each one answers."
+  },
+  "about": {
+    "heading": "About",
+    "lead": "I'm Mohammed Aiman Ahmed Khan, Maak for short. I studied computer science with a specialisation in cyber security, and I like tools that say exactly what they checked.",
+    "story": [
+      "I completed a B.Tech in Computer Science and Engineering (Cyber Security) at SRM Institute of Science and Technology in 2024, and I plan to go on to a master's degree.",
+      "The projects on this site are personal ones. Each does one job, has automated tests, and puts its limits next to its results, so you can decide how far to rely on it."
+    ],
+    "work_heading": "What I work on",
+    "work": [
+      {
+        "name": "Security tools",
+        "text": "Command-line tools for reviewing configurations and lockfiles, listing cryptography, tracing firewall rules, keeping tests in scope, running incident exercises and checking what a host logs."
+      },
+      {
+        "name": "Web and mobile apps",
+        "text": "Applications for the browser and the phone. This site is a small example: static, free of third-party requests, and readable with scripting switched off."
+      },
+      {
+        "name": "MCP research",
+        "text": "What a set of connected servers can reach together, and what an AI agent leaves behind in memory. mcp-lantern and ramnesia are the public part of it."
+      }
+    ],
+    "education": [
+      {
+        "title": "B.Tech, Computer Science and Engineering (Cyber Security)",
+        "detail": "SRM Institute of Science and Technology, 2020 to 2024"
+      },
+      {
+        "title": "Master's degree",
+        "detail": "Planned"
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Cyber Defense learning path",
+        "by": "TryHackMe",
+        "when": "December 2023",
+        "url": "https://tryhackme-certificates.s3-eu-west-1.amazonaws.com/THM-XJCSUNF8KI.png"
+      },
+      {
+        "name": "Offensive Pentesting learning path",
+        "by": "TryHackMe",
+        "when": "December 2023",
+        "url": "https://tryhackme-certificates.s3-eu-west-1.amazonaws.com/THM-DXCTUQ1VEG.png"
+      },
+      {
+        "name": "Jr Penetration Tester learning path",
+        "by": "TryHackMe",
+        "when": "September 2023",
+        "url": "https://tryhackme-certificates.s3-eu-west-1.amazonaws.com/THM-HPOIIPHDG2.png"
+      },
+      {
+        "name": "AWS Academy Cloud Security Foundations",
+        "by": "Amazon Web Services",
+        "when": "November 2022",
+        "url": "https://www.credly.com/go/fCq0sYmy"
+      },
+      {
+        "name": "Fundamentals of Red Hat Enterprise Linux",
+        "by": "Red Hat, on Coursera",
+        "when": "April 2023",
+        "url": "https://coursera.org/verify/6R3BRZMZY97R"
+      },
+      {
+        "name": "Cyber Security Master Program (certificate course)",
+        "by": "Cyber Heals",
+        "when": "December 2023",
+        "url": ""
+      },
+      {
+        "name": "Database Foundations Certified Junior Associate",
+        "by": "Oracle",
+        "when": "March 2023",
+        "url": ""
+      }
+    ],
+    "skills": [
+      {
+        "name": "Defence and response",
+        "items": [
+          "Incident response",
+          "Digital forensics",
+          "Malware analysis",
+          "SIEM and log analysis",
+          "Threat intelligence",
+          "Network monitoring",
+          "Endpoint security"
+        ]
+      },
+      {
+        "name": "Testing",
+        "items": [
+          "Vulnerability assessment",
+          "Penetration testing",
+          "Web application security",
+          "Network scanning",
+          "Privilege escalation",
+          "Active Directory",
+          "Buffer overflows",
+          "Burp Suite",
+          "Metasploit"
+        ]
+      },
+      {
+        "name": "Platforms",
+        "items": [
+          "Linux security",
+          "Windows security",
+          "Cloud security",
+          "Security frameworks and compliance"
+        ]
+      },
+      {
+        "name": "Development",
+        "items": [
+          "Python",
+          "Go",
+          "JavaScript",
+          "TypeScript",
+          "HTML and CSS"
+        ]
+      }
+    ]
+  },
+  "method": {
+    "heading": "How to check this site",
+    "text": "Every output shown on the tool pages was captured by running that tool on example data or a test machine. The 3D views are schematic drawings built from the same results. One command in the site's source repeats the capture."
+  },
+  "contact": {
+    "heading": "Contact",
+    "text": "Questions about a tool, a fault you found in one, or work you would like to talk about are all welcome."
+  }
+}

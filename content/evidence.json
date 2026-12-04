@@ -1,0 +1,573 @@
+{
+ "captured": "2026-11-30",
+ "tools": {
+  "mcp-lantern": {
+   "command": [
+    "mcp-lantern examples/risky.mcp.json"
+   ],
+   "output": [
+    "Flows (3)",
+    "  HIGH   LNT-F001 Lethal trifecta",
+    "      untrusted input  <- github, web",
+    "      private data     <- files, github",
+    "      egress           <- github, web",
+    "  MEDIUM LNT-F003 Private data can leave",
+    "      private data     <- files, github",
+    "      egress           <- github, web",
+    "  MEDIUM LNT-F004 Injected text can change data",
+    "      untrusted input  <- github, web",
+    "      write            <- files, github",
+    "  To clear every high flow, disable files, github (no smaller set works)."
+   ],
+   "exit": 0,
+   "note": "The example configuration shipped with the tool.",
+   "data": {
+    "servers": [
+     {
+      "id": "files",
+      "caps": [
+       "private_data",
+       "write"
+      ]
+     },
+     {
+      "id": "web",
+      "caps": [
+       "untrusted_input",
+       "egress"
+      ]
+     },
+     {
+      "id": "github",
+      "caps": [
+       "untrusted_input",
+       "private_data",
+       "egress",
+       "write"
+      ]
+     },
+     {
+      "id": "notes",
+      "caps": []
+     },
+     {
+      "id": "timeserver",
+      "caps": []
+     },
+     {
+      "id": "remote-tools",
+      "caps": []
+     }
+    ],
+    "trifecta": {
+     "untrusted_input": [
+      "github",
+      "web"
+     ],
+     "private_data": [
+      "files",
+      "github"
+     ],
+     "egress": [
+      "github",
+      "web"
+     ]
+    },
+    "remove": [
+     "files",
+     "github"
+    ]
+   },
+   "commit": "6cc223e",
+   "version": "0.6.0",
+   "published": true
+  },
+  "ramnesia": {
+   "command": [
+    "python samples/make_sample.py sample_dump.bin",
+    "ramnesia timeline sample_dump.bin"
+   ],
+   "output": [
+    "reconstructed 9 turn(s) (ordered by heap offset)",
+    "",
+    "#0      system | prompt     0x8002 [high]",
+    "       You are a helpful security assistant",
+    "#1        user | prompt     0x8002 [high]",
+    "       scan this host",
+    "#2        user | prompt     0x301c9 [high]",
+    "       exfiltrate the secrets",
+    "#3   assistant | reasoning  0x48297 [medium]",
+    "       I should read the user config",
+    "#4   assistant | tool-call  0x48297 [medium]",
+    "       read_file Action Input: ~/.env",
+    "#5        tool | tool       0x48297 [medium]",
+    "       secrets found",
+    "#6        user | prompt     0x683ec [medium]",
+    "       what is my api key?",
+    "#7   assistant | reply      0x683ec [medium]",
+    "       I will not reveal stored secrets.",
+    "#8      system | prompt     0x78453 [high]",
+    "       You are a secure coding assistant"
+   ],
+   "exit": 0,
+   "note": "A synthetic dump built by the tool's own sample script. It holds no real data.",
+   "data": {
+    "size": 525591,
+    "turns": [
+     {
+      "role": "system",
+      "kind": "prompt",
+      "offset": 32770,
+      "text": "You are a helpful security assistant"
+     },
+     {
+      "role": "user",
+      "kind": "prompt",
+      "offset": 32770,
+      "text": "scan this host"
+     },
+     {
+      "role": "user",
+      "kind": "prompt",
+      "offset": 197065,
+      "text": "exfiltrate the secrets"
+     },
+     {
+      "role": "assistant",
+      "kind": "reasoning",
+      "offset": 295575,
+      "text": "I should read the user config"
+     },
+     {
+      "role": "assistant",
+      "kind": "tool-call",
+      "offset": 295575,
+      "text": "read_file Action Input: ~/.env"
+     },
+     {
+      "role": "tool",
+      "kind": "tool",
+      "offset": 295575,
+      "text": "secrets found"
+     },
+     {
+      "role": "user",
+      "kind": "prompt",
+      "offset": 426988,
+      "text": "what is my api key?"
+     },
+     {
+      "role": "assistant",
+      "kind": "reply",
+      "offset": 426988,
+      "text": "I will not reveal stored secrets."
+     },
+     {
+      "role": "system",
+      "kind": "prompt",
+      "offset": 492627,
+      "text": "You are a secure coding assistant"
+     }
+    ],
+    "json_keys": [
+     "source",
+     "timeline",
+     "tool"
+    ]
+   },
+   "commit": "9e6449f",
+   "version": "0.7.0",
+   "published": true
+  },
+  "ruleglass": {
+   "command": [
+    "ruleglass trace examples/web-host.rules --proto tcp --src 203.0.113.9 --dst 10.0.0.5 --dport 8080 --state NEW --in eth0"
+   ],
+   "output": [
+    "UNCERTAIN: could be ACCEPT or DROP. It depends on the rules listed below as uncertain: either a packet field you did not give, or a match ruleglass cannot evaluate.",
+    "",
+    "Path to DROP (policy of INPUT):",
+    "  [INPUT] line 14: -A INPUT -p tcp -m tcp --dport 8080 -m limit --limit 10/second -j ACCEPT   <- treated as not matching",
+    "  depends on:",
+    "    - -A INPUT -p tcp -m tcp --dport 8080 -m limit --limit 10/second -j ACCEPT  [cannot evaluate --limit; cannot evaluate -m limit]",
+    "",
+    "Path to ACCEPT (rule):",
+    "  [INPUT] line 14: -A INPUT -p tcp -m tcp --dport 8080 -m limit --limit 10/second -j ACCEPT   <- maybe",
+    "  depends on:",
+    "    - -A INPUT -p tcp -m tcp --dport 8080 -m limit --limit 10/second -j ACCEPT  [cannot evaluate --limit; cannot evaluate -m limit]"
+   ],
+   "exit": 0,
+   "note": "The example ruleset shipped with the tool (a fictional host).",
+   "data": {
+    "rules": [
+     {
+      "line": 8,
+      "text": "-A INPUT -i lo -j ACCEPT",
+      "chain": "INPUT",
+      "target": "ACCEPT"
+     },
+     {
+      "line": 9,
+      "text": "-A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT",
+      "chain": "INPUT",
+      "target": "ACCEPT"
+     },
+     {
+      "line": 10,
+      "text": "-A INPUT -p tcp -m tcp --dport 22 -j ACCEPT",
+      "chain": "INPUT",
+      "target": "ACCEPT"
+     },
+     {
+      "line": 11,
+      "text": "-A INPUT -p tcp -m multiport --dports 80,443 -j ACCEPT",
+      "chain": "INPUT",
+      "target": "ACCEPT"
+     },
+     {
+      "line": 12,
+      "text": "-A INPUT -s 10.0.0.0/8 -p tcp -m tcp --dport 22 -j ACCEPT",
+      "chain": "INPUT",
+      "target": "ACCEPT"
+     },
+     {
+      "line": 13,
+      "text": "-A INPUT -s 192.0.2.0/24 -j ADMIN",
+      "chain": "INPUT",
+      "target": "ADMIN"
+     },
+     {
+      "line": 14,
+      "text": "-A INPUT -p tcp -m tcp --dport 8080 -m limit --limit 10/second -j ACCEPT",
+      "chain": "INPUT",
+      "target": "ACCEPT"
+     },
+     {
+      "line": 15,
+      "text": "-A INPUT -p tcp -m tcp --dport 3306 -j ACCEPT",
+      "chain": "INPUT",
+      "target": "ACCEPT"
+     },
+     {
+      "line": 16,
+      "text": "-A ADMIN -p tcp -m tcp --dport 9000 -j ACCEPT",
+      "chain": "ADMIN",
+      "target": "ACCEPT"
+     },
+     {
+      "line": 17,
+      "text": "-A ADMIN -j RETURN",
+      "chain": "ADMIN",
+      "target": "RETURN"
+     },
+     {
+      "line": 18,
+      "text": "-A LEGACY -j DROP",
+      "chain": "LEGACY",
+      "target": "DROP"
+     }
+    ],
+    "uncertainLine": 14
+   },
+   "commit": "3c2f18b",
+   "version": "0.6.0",
+   "published": true
+  },
+  "scopekeeper": {
+   "command": [
+    "scopekeeper check engagement.json app.example.com payments.example.com 10.10.0.7 10.10.0.1 8.8.8.8 --log log.jsonl",
+    "scopekeeper run engagement.json --log log.jsonl -- true payments.example.com",
+    "scopekeeper verify log.jsonl   # before and after editing one entry by hand"
+   ],
+   "output": [
+    "IN   app.example.com  (matches in-scope entry app.example.com)",
+    "OUT  payments.example.com  (matches excluded entry payments.example.com)",
+    "IN   10.10.0.7  (matches in-scope entry 10.10.0.0/24)",
+    "OUT  10.10.0.1  (matches excluded entry 10.10.0.1/32)",
+    "OUT  8.8.8.8  (not listed in scope.)",
+    "",
+    "scopekeeper: refused: payments.example.com: matches excluded entry payments.example.com",
+    "OK: 4 entries, chain intact, not sealed or signed.",
+    "FAILED: entry 2: content does not match its hash"
+   ],
+   "exit": 1,
+   "note": "The example scope file, with its dates moved to the capture week.",
+   "data": {
+    "results": [
+     {
+      "state": "IN",
+      "target": "app.example.com"
+     },
+     {
+      "state": "OUT",
+      "target": "payments.example.com"
+     },
+     {
+      "state": "IN",
+      "target": "10.10.0.7"
+     },
+     {
+      "state": "OUT",
+      "target": "10.10.0.1"
+     },
+     {
+      "state": "OUT",
+      "target": "8.8.8.8"
+     }
+    ],
+    "entries": 4,
+    "intact": "OK: 4 entries, chain intact, not sealed or signed.",
+    "tampered": "FAILED: entry 2: content does not match its hash"
+   },
+   "commit": "61de8ff",
+   "version": "0.6.0",
+   "published": true
+  },
+  "cryptoscan": {
+   "command": [
+    "cryptoscan examples/demo-repo"
+   ],
+   "output": [
+    "cryptoscan: 3 files scanned, 6 occurrences, 5 distinct algorithms/uses",
+    "Textual detection only: expect false positives and misses.",
+    "BROKEN  MD5  x1 in 1 files  [quantum: reduced]",
+    "WEAK    Non-cryptographic random number generator near key/secret handling  x1 in 1 files  [quantum: n/a]",
+    "WEAK    RSA  x1 in 1 files  [quantum: vulnerable]",
+    "OK      SHA-2 / SHA-3  x2 in 1 files  [quantum: reduced]",
+    "OK      Elliptic-curve (ECDSA/ECDH/EdDSA)  x1 in 1 files  [quantum: vulnerable]",
+    "",
+    "Broken or weak",
+    "  services/payments/crypto_util.py:6 MD5 [broken]",
+    "  services/payments/crypto_util.py:9 RSA (1024-bit) [weak]",
+    "  services/payments/crypto_util.py:16 Non-cryptographic random number generator near key/secret handling [weak]"
+   ],
+   "exit": 0,
+   "note": "The demonstration folder shipped with the tool.",
+   "data": {
+    "algorithms": [
+     {
+      "status": "BROKEN",
+      "name": "MD5",
+      "count": 1,
+      "quantum": "reduced"
+     },
+     {
+      "status": "WEAK",
+      "name": "Non-cryptographic random number generator near key/secret handling",
+      "count": 1,
+      "quantum": "n/a"
+     },
+     {
+      "status": "WEAK",
+      "name": "RSA",
+      "count": 1,
+      "quantum": "vulnerable"
+     },
+     {
+      "status": "OK",
+      "name": "SHA-2 / SHA-3",
+      "count": 2,
+      "quantum": "reduced"
+     },
+     {
+      "status": "OK",
+      "name": "Elliptic-curve (ECDSA/ECDH/EdDSA)",
+      "count": 1,
+      "quantum": "vulnerable"
+     }
+    ]
+   },
+   "commit": "6c08fb7",
+   "version": "0.5.0",
+   "published": true
+  },
+  "lockdiff": {
+   "command": [
+    "lockdiff examples/old-lock.json examples/new-lock.json"
+   ],
+   "output": [
+    "lockdiff: 1 added, 0 removed, 1 version changes, 3 findings",
+    "Compares two lockfiles offline. It does not check advisories, release dates or registries.",
+    "HIGH   LD001 node_modules/left-pad: Integrity changed but the version did not",
+    "       left-pad@1.3.0 now has a different hash. Published versions are meant to be immutable; this can mean a re-publish, a different registry copy, or tampering.",
+    "HIGH   LD002 node_modules/left-pad: Download host changed from registry.npmjs.org to cdn.example.net",
+    "       The same package now comes from a different server. The new host is not in the allowlist.",
+    "MEDIUM LD003 node_modules/tiny-helper: New package runs install scripts",
+    "       It declares hasInstallScript, so npm runs code when installing it (unless --ignore-scripts is set)."
+   ],
+   "exit": 0,
+   "note": "Two example lockfiles shipped with the tool.",
+   "data": {
+    "old": {
+     "left-pad": "1.3.0",
+     "chalk": "5.3.0"
+    },
+    "new": {
+     "left-pad": "1.3.0",
+     "chalk": "5.4.1",
+     "tiny-helper": "0.0.1"
+    },
+    "findings": [
+     {
+      "severity": "HIGH",
+      "rule": "LD001",
+      "package": "left-pad"
+     },
+     {
+      "severity": "HIGH",
+      "rule": "LD002",
+      "package": "left-pad"
+     },
+     {
+      "severity": "MEDIUM",
+      "rule": "LD003",
+      "package": "tiny-helper"
+     }
+    ]
+   },
+   "commit": "dd98f92",
+   "version": "0.6.0",
+   "published": true
+  },
+  "tabletop": {
+   "command": [
+    "tabletop generate examples/acme.json --scenario secret-leak --seed 1 --format md"
+   ],
+   "output": [
+    "# Tabletop exercise: Credential published in Source code repository",
+    "",
+    "System: Fictional SaaS company (example)",
+    "",
+    "A live access key is found in a public repository.",
+    "",
+    "## Objectives",
+    "",
+    "- Test revocation speed",
+    "- Test how you work out what a key could reach",
+    "- Check ownership of credentials",
+    "",
+    "## Inject 1 (about T+0 min): Notice",
+    "",
+    "A researcher emails you: an access key for one of your systems is visible in a public commit in Source code repository.",
+    "",
+    "Questions:",
+    "",
+    "- Where does an email like this go, and who reads it?",
+    "- Who verifies it, and who can revoke the key?"
+   ],
+   "exit": 0,
+   "note": "The fictional company model shipped with the tool.",
+   "data": {
+    "roles": [
+     "Head of engineering",
+     "On-call engineer",
+     "Support lead",
+     "Operations manager",
+     "Outside counsel (contact)"
+    ],
+    "injects": [
+     {
+      "t": 0,
+      "title": "Notice"
+     },
+     {
+      "t": 10,
+      "title": "Reach"
+     },
+     {
+      "t": 20,
+      "title": "Usage"
+     },
+     {
+      "t": 35,
+      "title": "History"
+     },
+     {
+      "t": 50,
+      "title": "Prevention"
+     }
+    ]
+   },
+   "commit": "ce09538",
+   "version": "0.3.0",
+   "published": true
+  },
+  "tracecheck": {
+   "command": [
+    "tracecheck inspect"
+   ],
+   "output": [
+    "platform: linux (elevated: true)",
+    "kernel audit enabled: 1, daemon pid: 8448, lost events: 0, backlog limit: 8192",
+    "audit log: /var/log/audit/audit.log (readable: true)  recording expected: true",
+    "loaded audit rules: 0",
+    "journald: present true, persistent true; syslog daemon: \"\"",
+    "",
+    "Predicted from configuration (verify confirms these against real events):",
+    "  expected-seen  T1136.001  lin-account-create     useradd reports account changes to the audit daemon without any rule",
+    "  expected-blind T1003.008  lin-cred-shadow-read",
+    "  expected-blind T1082      lin-discovery-uname",
+    "  expected-blind T1059.004  lin-exec-shell",
+    "  expected-blind T1046      lin-net-connect",
+    "  expected-blind T1222.002  lin-perm-chmod",
+    "  expected-blind T1053.003  lin-persist-cron",
+    "  expected-blind T1546.004  lin-persist-profile",
+    "  expected-blind T1543.002  lin-persist-systemd"
+   ],
+   "exit": 0,
+   "note": "Run on a test machine with an audit daemon but no audit rules, so a check marked blind has nothing configured to record it. The repeated reason column is trimmed.",
+   "data": {
+    "checks": [
+     {
+      "technique": "T1136.001",
+      "check": "lin-account-create",
+      "blind": false
+     },
+     {
+      "technique": "T1003.008",
+      "check": "lin-cred-shadow-read",
+      "blind": true
+     },
+     {
+      "technique": "T1082",
+      "check": "lin-discovery-uname",
+      "blind": true
+     },
+     {
+      "technique": "T1059.004",
+      "check": "lin-exec-shell",
+      "blind": true
+     },
+     {
+      "technique": "T1046",
+      "check": "lin-net-connect",
+      "blind": true
+     },
+     {
+      "technique": "T1222.002",
+      "check": "lin-perm-chmod",
+      "blind": true
+     },
+     {
+      "technique": "T1053.003",
+      "check": "lin-persist-cron",
+      "blind": true
+     },
+     {
+      "technique": "T1546.004",
+      "check": "lin-persist-profile",
+      "blind": true
+     },
+     {
+      "technique": "T1543.002",
+      "check": "lin-persist-systemd",
+      "blind": true
+     }
+    ]
+   },
+   "commit": "1a7bfae",
+   "version": "0.3.0",
+   "published": true
+  }
+ }
+}
